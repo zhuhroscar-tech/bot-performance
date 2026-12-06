@@ -123,7 +123,12 @@ def main() -> dict:
         if sim < -0.01 and first_short is None:
             first_short = t
 
-    trades = len({f.get("order_id") for f in fills if f.get("order_id")})
+    first_fill: dict[str, float] = {}
+    for f in fills:  # one trade = one order, timed at its first fill
+        oid = f.get("order_id") or f"{f['ticker']}{f['created_time']}"
+        t = ts(f["created_time"])
+        first_fill[oid] = min(t, first_fill.get(oid, t))
+    trade_ts = sorted(round(t) for t in first_fill.values())
     return {
         "ok": True,
         "asof": time.time(),
@@ -133,7 +138,7 @@ def main() -> dict:
         "open_positions": len(open_pos),
         "flows": flows,
         "pnl_events": pnl_events,
-        "trades": trades,
+        "trade_ts": trade_ts,
         "recon_residual": round(cash - sim, 4),
         "first_short_t": first_short,
     }

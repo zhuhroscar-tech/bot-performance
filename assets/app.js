@@ -103,11 +103,27 @@
     });
     renderToggles(); renderCards();
   }
+  function latestTime() {
+    return Math.max.apply(null, state.data.bots.map(function (b) { return b.history.length ? b.history[b.history.length - 1][0] : 0; }));
+  }
+  function earliestTime() {
+    return Math.min.apply(null, state.data.bots.map(function (b) { return b.history.length ? b.history[0][0] : Infinity; }));
+  }
+  // The chart library spaces points evenly, not by time, so resample every bot onto one shared,
+  // even time grid (each value carried forward until the next change: equity only moves at events).
   function rangeData(hist, range) {
-    var span = RANGES[range], end = hist[hist.length - 1][0], start = end - span;
-    var pts = isFinite(span) ? hist.filter(function (p) { return p[0] >= start; }) : hist.slice();
-    if (isFinite(span) && hist[0][0] < start && (!pts.length || pts[0][0] > start)) pts.unshift([start, valueAt(hist, start)]);
-    return pts.map(function (p) { return { time: p[0] + TZ_SHIFT, value: p[1] }; });
+    var end = latestTime(), span = RANGES[range];
+    var start = isFinite(span) ? end - span : earliestTime();
+    var step = Math.max(1800, Math.ceil((end - start) / 1500 / 1800) * 1800);
+    var g0 = Math.ceil(start / step) * step, out = [];
+    for (var t = g0; t <= end; t += step) {
+      if (t < hist[0][0]) continue;            // bot not tracked yet
+      out.push({ time: t + TZ_SHIFT, value: valueAt(hist, t) });
+    }
+    var last = hist[hist.length - 1];          // always end on the latest real value
+    if (!out.length || out[out.length - 1].time < last[0] + TZ_SHIFT) out.push({ time: last[0] + TZ_SHIFT, value: last[1] });
+    if (out.length > 1 && out[out.length - 1].time - out[out.length - 2].time < 60) out.splice(out.length - 2, 1);
+    return out;
   }
   function renderChart() {
     ensureChart();
@@ -187,7 +203,7 @@
         stat("Trades", b.trades == null ? "—" : Number(b.trades).toLocaleString()) +
         stat("Last updated", fmtDate(last, true)) +
         "</dl>" +
-        '<div class="foot">Tracking since ' + fmtDate(Date.parse(b.inception) / 1000) + (s.d7Partial ? " · 7d change shows once there are 7 days of history" : "") + "</div></article>";
+        '<div class="foot">Tracking since ' + fmtDate(Date.parse(b.inception) / 1000) + (s.d1Partial ? " · 24h and 7d changes appear once there is enough history" : s.d7Partial ? " · 7d change appears after 7 days of history" : "") + "</div></article>";
     }).join("");
   }
   function renderTable() {

@@ -255,10 +255,10 @@ def main() -> int:
             if res.get("ok"):
                 reconcile(bot, res, st, cf)
                 st["snapshots"].append([int(res["asof"]), res["equity"]])
-                st["cache"] = {k: res[k] for k in ("flows", "pnl_events", "trades", "open_positions")}
+                st["cache"] = {k: res[k] for k in ("flows", "pnl_events", "trade_ts", "open_positions")}
                 st["last_ok"] = res["asof"]
                 st.pop("last_error", None)
-                log.info("%s: ok, %d open positions, %d trades", bot["id"], res["open_positions"], res["trades"])
+                log.info("%s: ok, %d open positions, %d trades", bot["id"], res["open_positions"], len(res["trade_ts"]))
             else:
                 st["last_error"] = res.get("error", "unknown")
                 log.error("%s: snapshot failed, keeping last good data: %s", bot["id"], st["last_error"])
@@ -277,7 +277,7 @@ def main() -> int:
                 "status": "ok" if res.get("ok") and time.time() - last_ok < STALE_AFTER_S else "stale",
                 "last_updated": iso(last_ok),
                 "inception": iso(hist[0][0]),
-                "trades": cache["trades"],
+                "trades": sum(1 for t in cache.get("trade_ts", []) if start is None or t > start),
                 "history": hist,
             })
         save_json(STATE, state)

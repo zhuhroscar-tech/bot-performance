@@ -95,11 +95,12 @@ def main() -> dict:
             break
 
     bad = ("FAILED", "CANCEL", "REJECT", "RETURNED", "REVERSED")
-    flows, seen, pnl_events, trades = [], set(), [], 0
+    flows, seen, pnl_events, trade_ts = [], set(), [], []
     for a in acts:
         t = a.get("type", "")
         if t == "ACTIVITY_TYPE_TRADE":
-            trades += 1
+            ex = (a.get("trade") or {}).get("aggressorExecution") or {}
+            trade_ts.append(round(ts(ex.get("transactTime") or (ex.get("order") or {}).get("createTime"))))
         elif t == "ACTIVITY_TYPE_POSITION_RESOLUTION":
             r = a.get("positionResolution") or {}
             bp = r.get("beforePosition") or {}
@@ -132,7 +133,7 @@ def main() -> dict:
         "open_positions": n_open,
         "flows": flows,
         "pnl_events": pnl_events,
-        "trades": trades,
+        "trade_ts": sorted(trade_ts),
         "recon_residual": round(cash - sim, 4),
         "first_short_t": None,
     }
