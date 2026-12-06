@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Performance</title>
+<meta name="description" content="Live unit-value performance of two automated prediction-market trading bots.">
+<meta name="color-scheme" content="light dark">
+<script>
+  // apply the saved theme before first paint
+  (function () {
+    try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24 L11 15 L17 19 L29 6' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div>
+      <h1>Bot Performance</h1>
+      <p class="sub">Unit value of two automated prediction-market trading bots, marked to market every 30 minutes.</p>
+    </div>
+    <button id="theme" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="panel chart-panel" aria-labelledby="chart-title">
+      <div class="controls">
+        <h2 id="chart-title">Unit value</h2>
+        <div class="toggles" id="bot-toggles" role="group" aria-label="Show bots"></div>
+        <div class="ranges" role="group" aria-label="Time range">
+          <button type="button" data-range="1D">1D</button>
+          <button type="button" data-range="1W">1W</button>
+          <button type="button" data-range="1M">1M</button>
+          <button type="button" data-range="ALL" aria-pressed="true">All</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart" role="img" aria-label="Line chart of unit value over time for each bot"></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <div id="chart-msg" class="chart-msg">Loading data…</div>
+      </div>
+      <p class="fine" id="updated"></p>
+    </section>
+
+    <section class="cards" id="cards" aria-label="Statistics per bot"></section>
+
+    <section class="panel explainer">
+      <h2>How unit value works</h2>
+      <p>Each bot is tracked like a fund's price per share. When a bot starts, its unit value is <strong>1.00</strong> and it holds one unit per dollar of starting equity.</p>
+      <ul>
+        <li><strong>Equity</strong> is cash plus open positions marked at the current market price.</li>
+        <li><strong>Unit value</strong> = equity ÷ units outstanding, recalculated at every snapshot.</li>
+        <li>A <strong>deposit or withdrawal</strong> buys or redeems units at the current unit value, so money moving in or out never looks like profit or loss.</li>
+      </ul>
+      <p>A unit value of 1.10 means the bot has made 10% on its money since it started, however much was added or taken out along the way. Dollar balances are not published.</p>
+      <details>
+        <summary>Show the numbers as a table</summary>
+        <div id="table-wrap"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>For informational purposes only. Not investment advice. Past performance does not guarantee future results.</p>
+  </footer>
+</div>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
