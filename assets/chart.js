@@ -20,7 +20,7 @@
   .pc-legend button[aria-pressed="false"] { opacity: .3; }
   .pc-legend i { display: inline-block; width: 12px; height: 2px; }
   .pc canvas { display: block; width: 100%; aspect-ratio: 400 / 250; cursor: crosshair; touch-action: pan-y; }
-  @media (max-width: 640px) { .pc { font-size: 11px; } .pc canvas { aspect-ratio: 4 / 3.4; } }
+  @media (max-width: 640px) { .pc { font-size: 12px; } .pc-bar button { padding: 10px 0; } .pc canvas { aspect-ratio: 4 / 3.4; } }
   `;
   const RANGES = [
     { id: "1D", label: "1 day", span: 86400 },
@@ -128,6 +128,10 @@
       if (hi - lo < 3600) lo = hi - 3600;
       RANGES.forEach((x) => x.btn.setAttribute("aria-pressed", String(x.id === id)));
       hover = null; draw();
+    }
+    function fitRange() {             // shortest preset that still shows every bot's whole history
+      const [a, b] = bounds();
+      return (RANGES.find((r) => b - a <= r.span) || RANGES[RANGES.length - 1]).id;
     }
     function setZoom(a, b) {
       if (b - a < 1800) return;
@@ -295,7 +299,7 @@
         bots = next;
         series = {}; bots.forEach((b) => (series[b.id] = withDrawdown(b.history)));
         renderLegend();
-        if (first || rangeId) setRange(rangeId || "ALL"); else draw();
+        if (first) setRange(fitRange()); else if (rangeId) setRange(rangeId); else draw();
       },
       redraw() { renderLegend(); draw(); },
     };
