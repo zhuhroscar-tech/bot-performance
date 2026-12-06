@@ -368,7 +368,7 @@
     var bw = root.clientWidth, bh = root.clientHeight;
     if (!bw || !bh) return;
     var sN = Math.min(bw / LW, bh / LH, 1.1), sR = Math.min(bw / LH, bh / LW, 1.1);
-    rot = bw < 700 && sR > sN * 1.3;
+    rot = bw < 700 && bh > bw && sR > sN;          // a phone held upright: turn the set sideways
     s = rot ? sR : sN;
     cssW = Math.round((rot ? LH : LW) * s); cssH = Math.round((rot ? LW : LH) * s);
     DPR = Math.min(window.devicePixelRatio || 1, 2.5);
