@@ -4,7 +4,7 @@
 <META charset="utf-8">
 <META name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <TITLE>Kal &amp; Poly &ndash; two trading bots, live</TITLE>
-<META name="description" content="Kal and Poly are two automated prediction-market trading bots. Their unit value, marked to market every 30 minutes.">
+<META name="description" content="Kal and Poly are two automated prediction-market trading bots. Scratch a record to see how one is doing.">
 <META name="author" content="Oscar (Huairui) Zhu">
 <META name="color-scheme" content="light dark">
 <META name="theme-color" content="#ffffff">
@@ -12,57 +12,35 @@
 <META name="format-detection" content="telephone=no">
 <META property="og:type" content="website">
 <META property="og:title" content="Kal &amp; Poly &ndash; two trading bots, live">
-<META property="og:description" content="Two automated prediction-market trading bots and how they are doing, updated every 30 minutes.">
+<META property="og:description" content="Two automated prediction-market trading bots on two turntables. Scratch a record to see how one is doing.">
 <META property="og:url" content="https://zhuhroscar-tech.github.io/bot-performance/">
 <script>
  try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<LINK rel="stylesheet" href="assets/style.css?v=5">
-<LINK rel="icon" href="assets/favicon.svg?v=5" type="image/svg+xml">
+<LINK rel="stylesheet" href="assets/style.css?v=6">
+<LINK rel="icon" href="assets/favicon.svg?v=6" type="image/svg+xml">
 </HEAD>
-<BODY>
+<BODY class="deck-page">
 
-<div class="fig fig-room">
-<div class="room" id="room" role="img" aria-label="Pixel-art scene of Kal and Poly, the two trading bots, at work. Click or tap a bot to hear how it is doing."></div>
-<small>Kal and Poly at work. Their mood follows their numbers. Click a bot to ask how it's doing.</small>
-</div>
-
+<header class="deck-head">
 <H1>Kal &amp; Poly</H1>
-Two automated prediction-market trading bots, run by <A HREF="https://zhuhroscar-tech.github.io/oscar/">Oscar Zhu</A><BR>
-<b class="kal">Kal</b> trades Bitcoin 15-minute markets on Kalshi; <b class="poly">Poly</b> trades weather markets on Polymarket<BR>
-Marked to market every 30 minutes &middot; <span id="updated">loading&hellip;</span><BR>
-<A HREF="#chart">Chart</A> / <A HREF="#how">How it's measured</A> / <A HREF="https://github.com/zhuhroscar-tech/bot-performance">Source</A> / <A HREF="#" id="theme">Dark mode</A><BR>
+<span class="intro">Two prediction-market trading bots, live, run by <A HREF="https://zhuhroscar-tech.github.io/oscar/">Oscar Zhu</A>. Scratch a record to visit one.</span>
+</header>
 
-<hr align="left" width="50%">
-<b>Right now:</b> <BR><BR>
-<div id="now">Loading&hellip;</div>
-
-<HR>
-<b id="chart">Unit value:</b><BR><BR>
-<div class="fig fig-chart">
-<div class="pc" id="pc"></div>
-<small>Unit value of each bot, 1.00 at the start of tracking, with drawdown below. Hover (or touch and slide) for values; drag across to zoom, double-click to reset.</small>
+<div id="deck" class="deck">
+<div id="deck-toast" class="deck-toast" hidden></div>
 </div>
 
-<hr align="left" width="50%">
-<b id="how">How it's measured:</b>
-<ol type="1">
-<li> <i>Start at 1.00.</i> Each bot starts with a unit value of 1.00 and one unit per dollar it begins with.</li>
-<li> <i>Mark to market.</i> Every 30 minutes, equity is cash plus open positions at the current market price; unit value is equity &divide; units.</li>
-<li> <i>Deposits are not profit.</i> Money added or withdrawn buys or redeems units at the current unit value, so only trading moves the line. 1.10 means +10% on the money, however much was added along the way.</li>
-<li> <i>Percentages only.</i> No dollar balances, accounts or keys are published; the page reads one file of timestamps and unit values.</li>
-</ol>
-<details>
-<summary>The numbers as a table</summary>
-<div id="table-wrap"></div>
-</details>
-
-<HR>
+<footer class="deck-foot">
+Scratch a record (drag it back and forth), or just open <A HREF="kal.html">Kal</A> / <A HREF="poly.html">Poly</A>
+&middot; <A HREF="#" id="sound">Sound on</A> &middot; <A HREF="#" id="theme">Dark mode</A><BR>
+<span id="deck-status">loading&hellip;</span>
 <small class="disclaimer">For informational purposes only. Not investment advice. Past performance does not guarantee future results.</small>
+</footer>
 
-<script src="assets/chart.js?v=5"></script>
-<script src="assets/bots.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/common.js?v=6"></script>
+<script src="assets/scratch.js?v=6"></script>
+<script src="assets/deck.js?v=6"></script>
 <script src="https://zhuhroscar-tech.github.io/oscar/waves.js" defer></script>
 </BODY>
 </HTML>

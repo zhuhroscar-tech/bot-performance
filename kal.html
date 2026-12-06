@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<HTML lang="en">
+<HEAD>
+<META charset="utf-8">
+<META name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<TITLE>Kal &ndash; the Kalshi bot</TITLE>
+<META name="description" content="Kal, an automated trading bot for Bitcoin 15-minute markets on Kalshi: unit value, marked to market every 30 minutes.">
+<META name="author" content="Oscar (Huairui) Zhu">
+<META name="color-scheme" content="light dark">
+<META name="theme-color" content="#ffffff">
+<META name="format-detection" content="telephone=no">
+<script>
+ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<LINK rel="stylesheet" href="assets/style.css?v=6">
+<LINK rel="icon" href="assets/favicon.svg?v=6" type="image/svg+xml">
+</HEAD>
+<BODY data-bots="kalshi">
+
+<div class="fig fig-room single">
+<div class="room" id="room" role="img" aria-label="Pixel-art scene of Kal, the Kalshi bot, at its desk under a Bitcoin chart. Click or tap Kal to hear how it is doing."></div>
+<small>Kal at work. Its mood follows its numbers; tap it to ask how it's doing.</small>
+</div>
+
+<H1><span class="kal">Kal</span></H1>
+An automated trading bot on Kalshi, run by <A HREF="https://zhuhroscar-tech.github.io/oscar/">Oscar Zhu</A><BR>
+It trades the 15-minute Bitcoin up-or-down markets, a new one every quarter hour<BR>
+Marked to market every 30 minutes &middot; <span id="updated">loading&hellip;</span><BR>
+<A HREF="./">&larr; Decks</A> / <A HREF="poly.html">Poly</A> / <A HREF="#chart">Chart</A> / <A HREF="#how">How it's measured</A> / <A HREF="#" id="theme">Dark mode</A><BR>
+
+<hr align="left" width="50%">
+<b>Right now:</b> <BR><BR>
+<div id="now">Loading&hellip;</div>
+
+<HR>
+<b id="chart">Unit value:</b><BR><BR>
+<div class="fig fig-chart">
+<div class="pc" id="pc"></div>
+<small>Kal's unit value, 1.00 at the start of tracking, with drawdown below. Hover (or touch and slide) for values; drag across to zoom, double-click to reset.</small>
+</div>
+
+<hr align="left" width="50%">
+<b id="how">How it's measured:</b>
+<ol type="1">
+<li> <i>Start at 1.00.</i> Kal started with a unit value of 1.00 and one unit per dollar it began with.</li>
+<li> <i>Mark to market.</i> Every 30 minutes, equity is cash plus open positions at the current market price; unit value is equity &divide; units.</li>
+<li> <i>Deposits are not profit.</i> Money added or withdrawn buys or redeems units at the current unit value, so only trading moves the line. 1.10 means +10% on the money, however much was added along the way.</li>
+<li> <i>Percentages only.</i> No dollar balances, accounts or keys are published; the page reads one file of timestamps and unit values (<A HREF="https://github.com/zhuhroscar-tech/bot-performance">source</A>).</li>
+</ol>
+<details>
+<summary>The numbers as a table</summary>
+<div id="table-wrap"></div>
+</details>
+
+<HR>
+<small class="disclaimer">For informational purposes only. Not investment advice. Past performance does not guarantee future results.</small>
+
+<script src="assets/common.js?v=6"></script>
+<script src="assets/chart.js?v=6"></script>
+<script src="assets/bots.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
+<script src="https://zhuhroscar-tech.github.io/oscar/waves.js" defer></script>
+</BODY>
+</HTML>

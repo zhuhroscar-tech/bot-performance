@@ -42,8 +42,8 @@ hr[width] { clear: none; }
 ol > li::marker { font-weight: bold; }
 ol { padding-left: 30px; }
 small { display: block; }
-b.kal { color: var(--kal); }
-b.poly { color: var(--poly); }
+.kal { color: var(--kal); }
+.poly { color: var(--poly); }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .num { font-variant-numeric: tabular-nums; }
@@ -54,6 +54,7 @@ b.poly { color: var(--poly); }
 .fig-chart { float: none; width: 100%; max-width: 760px; margin: 0 0 8px; }
 .fig small { margin-top: 4px; }
 
+.fig-room.single { width: 300px; }
 .room { position: relative; width: 100%; aspect-ratio: 16 / 10; cursor: pointer; touch-action: manipulation;
         -webkit-user-select: none; user-select: none; }
 .room canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -71,7 +72,41 @@ th { border-bottom: 1px solid rgba(var(--ink), .35); font-weight: bold; }
 @media (max-width: 640px) {
   body { margin: 10px 12px; font-size: 17px; line-height: 1.4; }
   .fig, .fig-room { float: none; width: 100%; max-width: none; margin: 0 0 10px; }
+  .fig-room.single { width: 72%; max-width: 280px; }
   h1 { margin: 10px 0 6px; }
   hr[width] { width: 70%; }
   ol { padding-left: 24px; }
+}
+
+/* ---------- the front page: the decks fill whatever the screen leaves ---------- */
+body.deck-page {
+  margin: 0;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  overflow-x: hidden;
+}
+.deck-head h1 { margin: 4px 0 2px; }
+.deck { position: relative; flex: 1 1 0; min-height: 260px; margin: 8px 0; }
+.deck canvas { position: absolute; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.deck-foot { line-height: 1.45; }
+.deck-foot .disclaimer { margin-top: 6px; opacity: .8; }
+.deck-toast {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none;
+  background: var(--bg); border: 1px solid rgba(var(--ink), .35); padding: 6px 14px; font-size: 1.35em; white-space: nowrap;
+}
+body.leaving { opacity: 0; transition: opacity .25s ease-in; }
+@media (max-width: 640px) {
+  body.deck-page { font-size: 16px; }
+  .deck-head h1 { font-size: 1.6em; }
+  .deck-foot { font-size: 15px; }
+}
+/* phone on its side: one compact line of header, the rest is decks */
+@media (max-height: 520px) and (orientation: landscape) {
+  .deck-head h1 { display: inline; font-size: 1.25em; margin: 0 8px 0 0; }
+  .deck-head .intro { font-size: 14px; }
+  .deck { margin: 4px 0; min-height: 200px; }
+  .deck-foot { font-size: 13px; }
+  .deck-foot .disclaimer { display: inline; margin: 0; }
 }

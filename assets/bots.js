@@ -20,6 +20,9 @@
   const kal = { id: "kal", name: "Kal", x: 15, y: 43, baseY: 43, vy: 0, jump: 0, act: "type", actT: 4, blink: 2, sweat: -1, wave: 0, tapIdx: 0 };
   const poly = { id: "poly", name: "Poly", x: 92, y: FLOOR - 19, baseY: FLOOR - 19, vy: 0, jump: 0, act: "look", actT: 3, tx: 92, blink: 3, sweat: -1, wave: 0, step: 0, tapIdx: 0 };
   const bots = [kal, poly];
+  // What the canvas shows: the whole room, or one bot's half of it on that bot's own page.
+  const VIEWS = { all: { x: 0, y: 0, w: GW, h: GH }, kal: { x: 0, y: 4, w: 72, h: 76 }, poly: { x: 76, y: 4, w: 52, h: 76 } };
+  let V = VIEWS.all, act = bots;
 
   // ---------------------------------------------------------------- props
   const tape = []; let tapeT = 0;
@@ -67,7 +70,8 @@
       out.push([[kal, `${k.trades} trades for me. you?`], [poly, `${p.trades}. I only bet on sure things.`]]);
       if (k.mood === "down" && p.mood !== "down") out.push([[poly, "hang in there, kal."], [kal, "long game."]]);
     }
-    return out;
+    const mine = out.filter((beat) => beat.every(([b]) => act.includes(b)));
+    return mine.length ? mine : [[[act[0], "…"]]];
   }
   function nextTalk() {
     if (!queue.length) { const b = beats(); queue.push(...pick(b)); }
@@ -207,33 +211,35 @@
   function cloud(x, y) { px(x + 2, y, 8, 3, C.cloud); px(x, y + 2, 13, 3, C.cloud); px(x + 4, y - 1, 4, 1, C.cloud); }
 
   function drawOverlay(scale, W) {
+    const X = (gx) => (gx - V.x) * scale, Y = (gy) => (gy - V.y) * scale;
     const fs = Math.max(10, Math.min(13, scale * 2.6));
     ctx.font = `${fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
     ctx.textBaseline = "top";
     // name labels under the bots, like the labels on the homepage figures
     ctx.fillStyle = `rgba(${C.ink},.55)`; ctx.textAlign = "center";
-    ctx.fillText("kal", (kal.x + 6) * scale, (FLOOR + 2) * scale);
-    ctx.fillText("poly", (poly.x + 6) * scale, (FLOOR + 2) * scale);
+    for (const b of act) ctx.fillText(b.id, X(b.x + 6), Y(FLOOR + 2));
     // the BTC screen's corner text
     ctx.font = `${Math.max(9, fs - 2)}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
     ctx.textAlign = "left"; ctx.fillStyle = "rgba(160, 255, 190, .8)";
-    ctx.fillText("BTC 15m", 8 * scale, 9 * scale);
-    ctx.textAlign = "right"; ctx.fillText(countdown(), 51 * scale, 9 * scale);
+    if (act.includes(kal)) {
+      ctx.fillText("BTC 15m", X(8), Y(9));
+      ctx.textAlign = "right"; ctx.fillText(countdown(), X(51), Y(9));
+    }
     ctx.font = `${fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
     // zzz for sleepers
-    for (const b of bots) if (b.sleeping) {
+    for (const b of act) if (b.sleeping) {
       ctx.fillStyle = `rgba(${C.ink},.6)`; ctx.textAlign = "left";
       const k = (last / 900) % 1;
-      ctx.fillText("z", (b.x + 12) * scale, (b.y - 2 - k * 6) * scale);
-      ctx.fillText("Z", (b.x + 15) * scale, (b.y - 8 - k * 6) * scale);
+      ctx.fillText("z", X(b.x + 12), Y(b.y - 2 - k * 6));
+      ctx.fillText("Z", X(b.x + 15), Y(b.y - 8 - k * 6));
     }
     // speech bubbles
     for (const s of bubbles) {
       const a = Math.min(1, s.t * 4, (s.life - s.t) * 3);
       if (a <= 0) continue;
-      const lines = wrap(s.text, Math.min(W * 0.62, 260));
+      const lines = wrap(s.text, Math.min(W * (act.length > 1 ? 0.62 : 0.86), 260));
       const lh = fs * 1.25, bw = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 12, bh = lines.length * lh + 8;
-      const hx = (s.bot.x + 6) * scale, hy = (s.bot.y - 5) * scale;
+      const hx = X(s.bot.x + 6), hy = Y(s.bot.y - 5);
       let bx = hx - bw / 2; bx = Math.max(2, Math.min(W - bw - 2, bx));
       const by = Math.max(2, hy - bh - 7);
       ctx.globalAlpha = a;
@@ -323,9 +329,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(off, 0, 0, w, h);
+    ctx.drawImage(off, V.x, V.y, V.w, V.h, 0, 0, w, h);
     ctx.setTransform(D, 0, 0, D, 0, 0);
-    drawOverlay(r.width / GW, r.width);
+    drawOverlay(r.width / V.w, r.width);
   }
   function start() { if (!raf && !reduce) { frame.prev = 0; raf = requestAnimationFrame(frame); } }
 
@@ -351,9 +357,9 @@
   // ---------------------------------------------------------------- input
   function onTap(e) {
     const r = root.getBoundingClientRect();
-    const gx = ((e.clientX - r.left) / r.width) * GW, gy = ((e.clientY - r.top) / r.height) * GH;
+    const gx = V.x + ((e.clientX - r.left) / r.width) * V.w, gy = V.y + ((e.clientY - r.top) / r.height) * V.h;
     let hit = null, best = 1e9;
-    for (const b of bots) {
+    for (const b of act) {
       const cx = b.x + 6, cy = b.y + 9, d = Math.hypot(gx - cx, (gy - cy) * 0.8);
       if (d < 16 && d < best) { best = d; hit = b; }
     }
@@ -369,8 +375,13 @@
 
   // ---------------------------------------------------------------- public API
   window.BotRoom = {
-    init(el) {
+    init(el, opts) {
       root = el;
+      const only = opts && opts.only;
+      if (only === "kal" || only === "poly") {
+        V = VIEWS[only]; act = [only === "kal" ? kal : poly];
+        root.style.aspectRatio = V.w + " / " + V.h;
+      }
       cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
       root.appendChild(cv);
       ctx = cv.getContext("2d");
@@ -384,7 +395,7 @@
       }
       document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
       last = performance.now();
-      if (reduce) { say(kal, "hi! tap me.", 99); render(); } else start();
+      if (reduce) { say(act[0], "hi! tap me.", 99); render(); } else start();
     },
     update(s) {               // s: {kal: {...}, poly: {...}} with uv, total, d1, d7, mdd, trades, inception, stale
       stats = s;
