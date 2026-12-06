@@ -13,7 +13,7 @@
 (function () {
   "use strict";
   var REV = 1.8;                                   // seconds of music per revolution at 33 1/3 rpm
-  var WORKLET_URL = "assets/scratch-worklet.js?v=7", MUSIC_URL = "assets/music.js?v=7";
+  var WORKLET_URL = "assets/scratch-worklet.js?v=8", MUSIC_URL = "assets/music.js?v=8";
   var ac = null, master = null, voices = {}, last = {}, tracks = null, isMuted = false, fns = [];
   try { isMuted = localStorage.getItem("sound") === "off"; } catch (e) {}
   function changed() { fns.forEach(function (f) { try { f(); } catch (e) {} }); }

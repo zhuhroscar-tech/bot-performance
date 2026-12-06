@@ -12,6 +12,8 @@
   var LW = 1000, LH = 480, TAU = Math.PI * 2;
   var OMEGA0 = TAU * (100 / 3) / 60;           // 33 1/3 rpm in rad/s
   var NEED = 1.0;                               // seconds of scratching to open a page
+  var REV = 1.8, BPM = 140;                     // seconds of music per turn (as scratch.js), shared tempo (as music.js)
+  var BEAT = 60 / BPM / REV * TAU;              // one beat of music, in radians of platter
   var TTW = 410, TTY = 6, TTH = 468, R = 172, RV = 160, RL = 56;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
@@ -35,6 +37,7 @@
   var A = makeDeck("kal", "kalshi", 6, "KAL", "kalshi · bitcoin 15 min", "kal.html");
   var B = makeDeck("poly", "polymarket", 584, "POLY", "polymarket · weather", "poly.html");
   var decks = [A, B];
+  B.th = A.th + 3 * 4 * BEAT;                    // start the two tracks on the same beat, three bars apart
   A.thPrev = A.th; B.thPrev = B.th;
   var other = function (d) { return d === A ? B : A; };
   var SYNC = { x: 466, y: 166, w: 68, h: 28 };
@@ -163,7 +166,8 @@
     ctx.lineWidth = 4.5; ctx.strokeStyle = C.arm; ctx.stroke(); ctx.lineJoin = "miter";
     ctx.save(); ctx.translate(x + 338, 268); ctx.rotate(Math.PI / 4);
     rrect(-9, -15, 18, 30, 3); ctx.fillStyle = C.knob; ctx.fill(); ctx.restore();
-    // pitch fader: sits at the bot's 24h change (±8%)
+    // pitch fader: a gauge of the bot's 24h change (±8%); the platter itself always runs at 33 1/3,
+    // so the two tracks stay at the same tempo
     var tx = x + 392, t0 = 262, t1 = 412;
     ctx.fillStyle = C.track; ctx.fillRect(tx - 2, t0, 4, t1 - t0);
     for (var k = 0; k <= 8; k++) ctx.fillRect(tx + 8, t0 + k * (t1 - t0) / 8, k === 4 ? 8 : 5, lw(1));
@@ -245,6 +249,14 @@
 
   // ------------------------------------------------------------ motion
   function isHeld(d) { return d.held != null || d.slave; }
+  // Beat sync: a free-running deck eases its speed (at most 6%) until its beats line up with the
+  // other deck's again, e.g. after a scratch. Both decks do half the work, so they meet.
+  function beatNudge(d) {
+    var o = other(d);
+    if (isHeld(o) || o.spin || !o.on || (o.stats && o.stats.stale) || Math.abs(o.w) < OMEGA0 * 0.5) return 1;
+    var diff = (d.th - o.th) / BEAT, frac = diff - Math.round(diff);
+    return 1 - Math.max(-0.06, Math.min(0.06, frac * 0.25));
+  }
   function frame(t) {
     raf = 0;
     var gap = prevT ? t - prevT : 16, dt = Math.min(0.05, gap / 1000), snap = gap > 250;
@@ -263,8 +275,7 @@
         d.w += (inst - d.w) * Math.min(1, dt * 14);
       } else {
         var asleep = d.stats && d.stats.stale;
-        var pitch = d.stats && d.stats.d1 != null ? Math.max(-0.08, Math.min(0.08, d.stats.d1)) : 0;
-        var target = d.on && !asleep && !reduce ? OMEGA0 * (1 + pitch) : 0;
+        var target = d.on && !asleep && !reduce ? OMEGA0 * beatNudge(d) : 0;
         d.w += (target - d.w) * Math.min(1, dt * (Math.abs(target) > Math.abs(d.w) ? 2.4 : 1.3));
         d.th += d.w * dt;
       }

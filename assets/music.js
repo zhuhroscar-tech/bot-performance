@@ -1,14 +1,16 @@
 /*
  * The two records' music, composed and rendered here (a Web Worker) so the page never stutters:
- *   Kal  - jungle, 172 BPM: a chopped, crunchy amen-style break, a deep sub bassline, dark Fm9 pads,
+ *   Kal  - jungle: a chopped, crunchy amen-style break, a deep sub bassline, dark Fm9 pads,
  *          and an "aah" vocal stab to scratch.
- *   Poly - UK garage 2-step, 132 BPM with swing: skippy kicks, layered claps, shuffled hats,
+ *   Poly - UK garage 2-step with swing: skippy kicks, layered claps, shuffled hats,
  *          a resonant "bwomp" bass, organ chord stabs and pitched vocal chops.
+ * Both run at the same tempo (BPM below) and length, so the decks can be mixed beat for beat.
  * Nothing is sampled or downloaded: every sound is synthesised from oscillators and noise.
  * Posts {kal: {buf, rate, env, hop}, poly: {...}}; env is the loop's loudness, for the VU meters.
  */
 "use strict";
 var SR = 44100, TAU = Math.PI * 2;
+var BPM = 140, BARS = 8;                         // both decks share tempo and length, so they blend
 var seed = 20261206;
 function rand() {                                  // small seeded PRNG: the same track every time
   seed = (seed + 0x6D2B79F5) | 0;
@@ -207,7 +209,7 @@ function finish(drums, music) {
 
 // ------------------------------------------------------------------ Kal: jungle
 function jungle() {
-  var G = grid(172, 8, 0), L = N(G.len), dr = new Float32Array(L), mu = new Float32Array(L);
+  var G = grid(BPM, BARS, 0), L = N(G.len), dr = new Float32Array(L), mu = new Float32Array(L);
   var K = kick(0.15, 125, 47, 0.3), S = snare(9500, 0.08), GS = snare(7000, 0.04), RD = metal(0.7, 0.24, 4200, 2.2), HC = metal(0.1, 0.02, 7500, 3.1);
   var A = { K: [0, 2, 10, 11], S: [4, 12], G: [7, 9, 15] },
       B = { K: [0, 2, 10], S: [4, 12, 14], G: [7, 9] },
@@ -248,7 +250,7 @@ function jungle() {
 
 // ------------------------------------------------------------------ Poly: UK garage
 function garage() {
-  var G = grid(132, 8, 0.2), L = N(G.len), dr = new Float32Array(L), mu = new Float32Array(L);
+  var G = grid(BPM, BARS, 0.2), L = N(G.len), dr = new Float32Array(L), mu = new Float32Array(L);
   var K = kick(0.22, 95, 48, 0.15), CL = clap(), OH = metal(0.32, 0.09, 4800, 2.6), CH = metal(0.08, 0.016, 5500, 3), RM = rim(), SH = shaker();
   var A = { K: [0, 10], R: [7, 15] }, B = { K: [0, 7, 10], R: [3, 14] }, Z = { K: [0, 10, 13], R: [7] };
   [A, B, A, B, A, B, A, Z].forEach(function (p, bar) {
@@ -285,6 +287,7 @@ function garage() {
 
 function build() {
   var kal = jungle(), poly = garage();
+  kal.bpm = poly.bpm = BPM;
   return { kal: kal, poly: poly };
 }
 if (typeof self !== "undefined" && typeof document === "undefined" && typeof postMessage === "function") {
