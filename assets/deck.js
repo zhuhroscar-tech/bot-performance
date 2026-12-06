@@ -1,6 +1,6 @@
 /*
- * The front page: two turntables and a mixer. The left record is Kal (Kalshi), the right one Poly
- * (Polymarket). Grab a record and move it back and forth: it scratches (assets/scratch.js), and about
+ * The front page: two turntables and a mixer. The left record is Kal (Kalshi) and plays jungle, the
+ * right one Poly (Polymarket) and plays UK garage; the crossfader picks which you hear. Grab a record and move it back and forth: it scratches (assets/scratch.js), and about
  * a second of scratching drops you on that bot's page. Scratch both at once (two fingers, or SYNC
  * with a mouse) and you get the hidden page.
  *
@@ -20,7 +20,7 @@
   var toast = document.getElementById("deck-toast");
   var cv = document.createElement("canvas");
   cv.setAttribute("role", "img");
-  cv.setAttribute("aria-label", "Two turntables and a mixer. The left record is Kal, the Kalshi bot; the right record is Poly, the Polymarket bot. Drag a record back and forth to scratch it and open that bot's page.");
+  cv.setAttribute("aria-label", "Two turntables and a mixer. The left record is Kal, the Kalshi bot; the right record is Poly, the Polymarket bot. Kal's record plays jungle and Poly's plays UK garage; the crossfader in the middle picks which you hear. Drag a record back and forth to scratch it and open that bot's page.");
   root.appendChild(cv);
   var ctx = cv.getContext("2d");
 
@@ -38,6 +38,9 @@
   A.thPrev = A.th; B.thPrev = B.th;
   var other = function (d) { return d === A ? B : A; };
   var SYNC = { x: 466, y: 166, w: 68, h: 28 };
+  var XF = { x: 446, y: 408, w: 108, h: 44 };      // crossfader: -1 = Kal only, +1 = Poly only
+  var xf = -1, xfDrag = null;
+  function gainOf(d) { var a = (xf + 1) / 4 * Math.PI; return d === A ? Math.cos(a) : Math.sin(a); }
   var sync = false, both = 0, leaving = false, raf = 0, prevT = 0, visible = true, clock = 0;
   var s = 1, rot = false, cssW = 0, cssH = 0, DPR = 1, C = {};
   var holds = new Map();
@@ -223,9 +226,10 @@
       var gr = ctx.createLinearGradient(452, 0, 548, 0); gr.addColorStop(0, C.kal); gr.addColorStop(1, C.poly);
       ctx.fillStyle = gr; ctx.fillRect(452, 388, 96 * Math.min(1, both), 5);
     }
-    // crossfader: cuts back and forth while both are being scratched
+    // crossfader: which record you hear (drag it; touching a record also swings it over)
     ctx.fillStyle = C.track; ctx.fillRect(450, 428, 100, 4);
-    var cx = mx + (both > 0.01 && !reduce ? Math.sin(t / 55) * 36 * Math.min(1, both * 3) : 0);
+    text("1", 444, 434, 10, C.dim, "right"); text("2", 556, 434, 10, C.dim, "left");
+    var cx = mx + xf * 40;
     rrect(cx - 9, 416, 18, 28, 2); ctx.fillStyle = C.cap; ctx.fill(); ctx.lineWidth = lw(1); ctx.strokeStyle = C.line; ctx.stroke();
     ctx.fillStyle = C.line; ctx.fillRect(cx - 0.5, 420, lw(1), 20);
     text("X-FADE", mx, 462, 9, C.dim, "center");
@@ -245,6 +249,11 @@
     raf = 0;
     var gap = prevT ? t - prevT : 16, dt = Math.min(0.05, gap / 1000), snap = gap > 250;
     prevT = t; clock = t;
+    if (xfDrag == null) {                            // the crossfader swings to whatever you touch
+      var aim = isHeld(A) && isHeld(B) ? 0 : isHeld(A) ? -1 : isHeld(B) ? 1 : null;
+      if (aim != null) xf += (aim - xf) * Math.min(1, dt * 8);
+    }
+    var playing = window.Scratch && Scratch.playing();
     decks.forEach(function (d) {
       var held = isHeld(d);
       if (d.spin) {                                   // spin-back on the way out
@@ -263,10 +272,12 @@
       var active = held && Math.abs(d.w) > 1.2;
       if (active) d.lastActive = t;
       d.prog = active ? d.prog + dt / NEED : Math.max(0, d.prog - dt * (held ? 0.25 : 0.7));
-      d.level += ((held || d.spin ? Math.min(1, Math.abs(d.w) / 9) : 0) - d.level) * Math.min(1, dt * 12);
+      var g = d.spin ? 1 : gainOf(d);
+      var lv = playing ? Scratch.level(d.id, d.th / TAU) * g * Math.min(1, Math.abs(d.w) / OMEGA0) : 0;
+      d.level += (lv - d.level) * Math.min(1, dt * (lv > d.level ? 30 : 6));
       if (window.Scratch) {
         if (snap) Scratch.snap(d.id, d.th / TAU);
-        else Scratch.set(d.id, d.th / TAU, held || d.spin ? 1 : 0);
+        else Scratch.set(d.id, d.th / TAU, d.w / TAU, g, held || d.spin);
       }
     });
     var together = isHeld(A) && isHeld(B) && t - A.lastActive < 160 && t - B.lastActive < 160;
@@ -325,15 +336,23 @@
       startLoop();
       return;
     }
+    if (inRect(p, XF)) {
+      e.preventDefault();
+      xfDrag = e.pointerId; xf = Math.max(-1, Math.min(1, (p[0] - 500) / 40));
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      startLoop();
+      return;
+    }
     if (inRect(p, SYNC)) { sync = !sync; return; }
     decks.forEach(function (dd) { if (inRect(p, dd.start)) dd.on = !dd.on; });
   });
   cv.addEventListener("pointermove", function (e) {
+    if (xfDrag === e.pointerId) { xf = Math.max(-1, Math.min(1, (toLogical(e)[0] - 500) / 40)); return; }
     var h = holds.get(e.pointerId);
     if (!h) {
       if (e.pointerType === "mouse") {
         var p = toLogical(e);
-        cv.style.cursor = deckAt(p) ? "grab" : inRect(p, SYNC) || inRect(p, A.start) || inRect(p, B.start) ? "pointer" : "default";
+        cv.style.cursor = deckAt(p) ? "grab" : inRect(p, XF) ? "ew-resize" : inRect(p, SYNC) || inRect(p, A.start) || inRect(p, B.start) ? "pointer" : "default";
       }
       return;
     }
@@ -348,10 +367,14 @@
       d.th += da;
       var o = other(d); if (o.slave) o.th += da;
     });
-    if (window.Scratch) { Scratch.set(h.d.id, h.d.th / TAU, 1); var o = other(h.d); if (o.slave) Scratch.set(o.id, o.th / TAU, 1); }
+    if (window.Scratch) {
+      Scratch.set(h.d.id, h.d.th / TAU, h.d.w / TAU, gainOf(h.d), true);
+      var o = other(h.d); if (o.slave) Scratch.set(o.id, o.th / TAU, o.w / TAU, gainOf(o), true);
+    }
   });
   function release(e) {
     if (window.Scratch) Scratch.unlock();
+    if (xfDrag === e.pointerId) { xfDrag = null; return; }
     var h = holds.get(e.pointerId);
     if (!h) return;
     holds.delete(e.pointerId);
@@ -408,8 +431,16 @@
 
   // sound on/off link
   var snd = document.getElementById("sound");
-  function syncSound() { if (snd && window.Scratch) snd.textContent = Scratch.muted() ? "Sound off" : "Sound on"; }
-  if (snd) snd.addEventListener("click", function (e) { e.preventDefault(); if (window.Scratch) Scratch.setMuted(!Scratch.muted()); syncSound(); });
+  function syncSound() { if (snd && window.Scratch) snd.textContent = Scratch.playing() ? "Mute" : "Play music"; }
+  if (snd) snd.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (!window.Scratch) return;
+    if (Scratch.playing()) Scratch.setMuted(true);
+    else if (Scratch.muted()) Scratch.setMuted(false);
+    else Scratch.unlock();
+    syncSound();
+  });
+  if (window.Scratch) Scratch.onChange(syncSound);
   syncSound();
 
   colors();
@@ -417,7 +448,10 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) startLoop(); }).observe(root);
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) startLoop(); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { startLoop(); return; }
+    if (window.Scratch) decks.forEach(function (d) { Scratch.set(d.id, d.th / TAU, 0, 0, false); });   // silence in a background tab
+  });
   fit();
   startLoop();
 })();
