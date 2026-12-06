@@ -102,6 +102,11 @@ body.leaving { opacity: 0; transition: opacity .25s ease-in; }
   .deck-head h1 { font-size: 1.6em; }
   .deck-foot { font-size: 15px; }
 }
+/* upright phone: the turned decks get most of the screen; the links sit just below */
+@media (max-width: 640px) and (orientation: portrait) {
+  .deck { flex: none; height: calc(100vh - 118px); height: calc(100svh - 118px); min-height: 420px; margin: 4px 0 10px; }
+  .deck-head .intro { font-size: 15px; }
+}
 /* phone on its side: one compact line of header, the rest is decks */
 @media (max-height: 520px) and (orientation: landscape) {
   .deck-head h1 { display: inline; font-size: 1.25em; margin: 0 8px 0 0; }
