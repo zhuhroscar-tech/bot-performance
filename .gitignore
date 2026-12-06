@@ -25,3 +25,6 @@ __pycache__/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# local design preview (never published)
+_preview.html
